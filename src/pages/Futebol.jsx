@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import Papa from 'papaparse';
-import { Trophy, Calendar, Users, AlertCircle, Clock } from 'lucide-react';
+import { Trophy, Calendar, AlertCircle, Clock } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
-import vclLogo from '../assets/VCL.png'; // Confirma se o caminho está certo
 
 const Futebol = () => {
   // --- ESTADOS ---
   const [jogos, setJogos] = useState([]);
   const [tabela, setTabela] = useState([]);
-  const [plantel, setPlantel] = useState([]);
   const [treinos, setTreinos] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(true);
@@ -24,7 +22,6 @@ const Futebol = () => {
   // --- LINKS DO GOOGLE SHEETS ---
   const LINK_JOGOS = import.meta.env.VITE_GOOGLE_SHEETS_JOGOS;
   const LINK_TABELA = import.meta.env.VITE_GOOGLE_SHEETS_TABELA;
-  const LINK_PLANTEL = import.meta.env.VITE_GOOGLE_SHEETS_PLANTEL;
   const LINK_TREINOS = import.meta.env.VITE_GOOGLE_SHEETS_TREINOS;
 
   // --- CARREGAR DADOS ---
@@ -33,7 +30,6 @@ const Futebol = () => {
       try {
         Papa.parse(LINK_JOGOS, { download: true, header: true, complete: (res) => setJogos(res.data) });
         Papa.parse(LINK_TABELA, { download: true, header: true, complete: (res) => setTabela(res.data) });
-        Papa.parse(LINK_PLANTEL, { download: true, header: true, complete: (res) => setPlantel(res.data) });
         if (LINK_TREINOS) Papa.parse(LINK_TREINOS, { download: true, header: true, complete: (res) => setTreinos(res.data) });
       } catch (error) {
         console.error("Erro ao carregar CSVs:", error);
@@ -70,8 +66,6 @@ const Futebol = () => {
   const filtrarTabela = (fase) => tabela
     .filter(t => normalizar(t.escalao) === normalizar(escalaoAtivoReal) && t.fase === fase)
     .sort((a, b) => Number(a.pos) - Number(b.pos));
-
-  const plantelFiltrado = plantel.filter(p => normalizar(p.escalao) === normalizar(escalaoAtivoReal));
 
   const treinosFiltrados = treinos.filter(t => normalizar(t.escalao) === normalizar(escalaoAtivoReal));
 
@@ -124,7 +118,7 @@ const Futebol = () => {
       return;
     }
     
-    // Se mudarmos para Veteranos, força a ir para 'jogos1' ou 'plantel', nunca classificação
+    // Se mudarmos para Veteranos, força a ir para 'jogos1', nunca classificação
     if (novoEscalao === 'Veteranos') {
       if (vistaAtiva.includes('classificacao')) {
         setVistaAtiva('jogos1');
@@ -252,7 +246,7 @@ const Futebol = () => {
     <div className="min-h-screen bg-gray-50 pb-20">
       <Helmet>
         <title>Futebol | Vitória Clube de Lisboa</title>
-        <meta name="description" content="Resultados, calendário e plantel do Vitória Clube de Lisboa. Acompanhe os jogos e classificações das nossas equipas." />
+        <meta name="description" content="Resultados, calendário, classificações e horários de treino do Vitória Clube de Lisboa." />
       </Helmet>
       
       {/* HEADER */}
@@ -290,17 +284,13 @@ const Futebol = () => {
               <nav className="flex flex-col text-sm">
                 {escalaoAtivo === 'Veteranos' ? (
                   <>
-                    {/* Menu Veteranos */}
-                    <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase mt-2">Equipa</div>
                     <button onClick={() => setVistaAtiva('jogos1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'jogos1' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Calendar size={16} /> Calendário </button>
-                    <button onClick={() => setVistaAtiva('plantel')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'plantel' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Users size={16} /> Plantel </button>
                   </>
                 ) : escalaoAtivo === 'Infantis' ? (
                   <>
                     <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase mt-2">Infantis A</div>
                     <button onClick={() => handleChangeInfantis('A', 'jogos1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'jogos1' && equipaInfantisAtiva === 'A' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Calendar size={16} /> Calendário </button>
                     <button onClick={() => handleChangeInfantis('A', 'classificacao1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'classificacao1' && equipaInfantisAtiva === 'A' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Trophy size={16} /> Classificação </button>
-                    <button onClick={() => handleChangeInfantis('A', 'plantelA')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'plantelA' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Users size={16} /> Plantel </button>
                     <button onClick={() => handleChangeInfantis('A', 'treinosA')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'treinosA' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Clock size={16} /> Horários Treinos </button>
 
                   </>
@@ -309,7 +299,6 @@ const Futebol = () => {
                     <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase mt-2">Benjamins A</div>
                     <button onClick={() => handleChangeBenjamins('A', 'jogos1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'jogos1' && equipaBenjaminsAtiva === 'A' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Calendar size={16} /> Calendário </button>
                     <button onClick={() => handleChangeBenjamins('A', 'classificacao1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'classificacao1' && equipaBenjaminsAtiva === 'A' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Trophy size={16} /> Classificação </button>
-                    <button onClick={() => handleChangeBenjamins('A', 'plantelA')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'plantelA' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Users size={16} /> Plantel </button>
                     <button onClick={() => handleChangeBenjamins('A', 'treinosA')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'treinosA' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Clock size={16} /> Horários Treinos </button>
 
                   </>
@@ -318,34 +307,24 @@ const Futebol = () => {
                     <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase mt-2">Iniciados A</div>
                     <button onClick={() => handleChangeIniciados('A', 'jogos1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'jogos1' && equipaIniciadosAtiva === 'A' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Calendar size={16} /> Calendário </button>
                     <button onClick={() => handleChangeIniciados('A', 'classificacao1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'classificacao1' && equipaIniciadosAtiva === 'A' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Trophy size={16} /> Classificação </button>
-                    <button onClick={() => handleChangeIniciados('A', 'plantelA')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'plantelA' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Users size={16} /> Plantel </button>
                     <button onClick={() => handleChangeIniciados('A', 'treinosA')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'treinosA' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Clock size={16} /> Horários Treinos </button>
 
                     <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase mt-2 border-t">Iniciados B</div>
                     <button onClick={() => handleChangeIniciados('B', 'jogos1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${equipaIniciadosAtiva === 'B' && (vistaAtiva === 'jogos1' || vistaAtiva === 'jogos2') ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Calendar size={16} /> Calendário </button>
                     <button onClick={() => handleChangeIniciados('B', 'classificacao1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${equipaIniciadosAtiva === 'B' && (vistaAtiva === 'classificacao1' || vistaAtiva === 'classificacao2') ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Trophy size={16} /> Classificação </button>
-                    <button onClick={() => handleChangeIniciados('B', 'plantelB')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'plantelB' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Users size={16} /> Plantel </button>
                     <button onClick={() => handleChangeIniciados('B', 'treinosB')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'treinosB' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Clock size={16} /> Horários Treinos </button>
                   </>
                 ) : escalaoAtivo === 'Juvenis' ? (
                   <>
                     <button onClick={() => setVistaAtiva('jogos1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'jogos1' || vistaAtiva === 'jogos2' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Calendar size={16} /> Calendário </button>
                     <button onClick={() => setVistaAtiva('classificacao1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'classificacao1' || vistaAtiva === 'classificacao2' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Trophy size={16} /> Classificação </button>
-
-                    <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase mt-2 border-t">Equipa</div>
-                    <button onClick={() => setVistaAtiva('plantel')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'plantel' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Users size={16} /> Plantel </button>
                     <button onClick={() => setVistaAtiva('treinos')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'treinos' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Clock size={16} /> Horários Treinos </button>
                   </>
                 ) : (
                   <>
-                    {/* Menu normal: Fase 1, Fase 2 e Equipa (Plantel + Treinos) */}
                     <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase mt-2">Fases</div>
                     <button onClick={() => setVistaAtiva('jogos1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'jogos1' || vistaAtiva === 'jogos2' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Calendar size={16} /> Calendário </button>
                     <button onClick={() => setVistaAtiva('classificacao1')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'classificacao1' || vistaAtiva === 'classificacao2' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Trophy size={16} /> Classificação </button>
-                    
-                    {/* Secção Equipa Atualizada com Plantel e Treinos */}
-                    <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase mt-2 border-t">Equipa</div>
-                    <button onClick={() => setVistaAtiva('plantel')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'plantel' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Users size={16} /> Plantel </button>
                     <button onClick={() => setVistaAtiva('treinos')} className={`px-4 py-3 text-left flex items-center gap-3 border-l-4 transition-all hover:bg-gray-50 ${vistaAtiva === 'treinos' ? 'border-vcl-red text-vcl-red bg-red-50' : 'border-transparent text-gray-600'}`}> <Clock size={16} /> Horários Treinos </button>
                   </>
                 )}
@@ -431,39 +410,6 @@ const Futebol = () => {
             
             {vistaAtiva === 'classificacao2' && renderTabela(filtrarTabela('2'), escalaoAtivo === 'Infantis' ? `Infantis ${equipaInfantisAtiva}` : escalaoAtivo === 'Benjamins' ? `Benjamins ${equipaBenjaminsAtiva}` : escalaoAtivo === 'Iniciados' ? `Iniciados ${equipaIniciadosAtiva}` : 'Fase 2')}
             {vistaAtiva === 'jogos2' && renderJogos(filtrarJogos('2'), escalaoAtivo === 'Infantis' ? `Infantis ${equipaInfantisAtiva}` : escalaoAtivo === 'Benjamins' ? `Benjamins ${equipaBenjaminsAtiva}` : escalaoAtivo === 'Iniciados' ? `Iniciados ${equipaIniciadosAtiva}` : 'Fase 2')}
-
-            {(vistaAtiva === 'plantel' || vistaAtiva === 'plantelA' || vistaAtiva === 'plantelB') && (
-              <div className="animate-fade-in">
-                 <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-                    <h2 className="text-xl font-bold text-vcl-black flex items-center gap-2"><Users className="text-vcl-red" /> Plantel {escalaoAtivo === 'Infantis' ? `Infantis ${equipaInfantisAtiva}` : escalaoAtivo === 'Benjamins' ? `Benjamins ${equipaBenjaminsAtiva}` : escalaoAtivo === 'Iniciados' ? `Iniciados ${equipaIniciadosAtiva}` : escalaoAtivo}</h2>
-                 </div>
-                 {plantelFiltrado.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                      {plantelFiltrado.map((jogador, index) => (
-                        <div key={index} className="bg-white rounded-xl shadow-md overflow-hidden group hover:-translate-y-1 transition duration-300">
-                          <div className="h-64 bg-gray-200 relative overflow-hidden flex items-center justify-center border-b">
-                            {jogador.foto_url ? (
-                              <img src={jogador.foto_url} alt={jogador.nome} className="w-full h-full object-cover object-top group-hover:scale-110 transition duration-500" />
-                            ) : (
-                              <img src={vclLogo} alt="VCL Logo" className="w-24 h-24 object-contain grayscale group-hover:grayscale-0 transition duration-500" />
-                            )}
-                            <div className="absolute top-2 right-2 bg-vcl-black text-white text-xs font-bold px-2 py-1 rounded shadow-sm">#{jogador.numero}</div>
-                          </div>
-                          <div className="p-4 text-center relative bg-white">
-                            <div className="absolute top-0 left-1/2 -translate-x-1/2 h-1 w-10 bg-vcl-red"></div>
-                            <h3 className="font-bold text-lg text-vcl-black mt-2 leading-tight">{jogador.nome}</h3>
-                            <p className="text-vcl-red text-xs font-bold uppercase tracking-wider mt-1">{jogador.pos}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                 ) : (
-                   <div className="p-10 text-center text-gray-500 bg-white rounded-xl border border-dashed">
-                     <Users className="mx-auto mb-2 opacity-50"/> Plantel ainda não definido no Google Sheets.
-                   </div>
-                 )}
-              </div>
-            )}
 
           </div>
         </div>

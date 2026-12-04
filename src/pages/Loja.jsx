@@ -7,6 +7,7 @@ import { Helmet } from 'react-helmet-async';
 import camisolaPrincipal from '../assets/camisolaPrincipal.png';
 import camisolaAlternativa from '../assets/camisolaAlternativa.png';
 import cachecolVCL from '../assets/Cachecol_VCL.png';
+import cachecolSublimado from '../assets/CachecolSublimado2.png';
 
 const Loja = () => {
   // --- DADOS DOS PRODUTOS ---
@@ -14,6 +15,7 @@ const Loja = () => {
     { id: 1, name: 'Camisola Principal', price: 20, image: camisolaPrincipal, type: 'wear', available: true },
     { id: 2, name: 'Camisola Alternativa', price: 20, image: camisolaAlternativa, type: 'wear', available: true },
     { id: 3, name: 'Cachecol VCL', price: 10, image: cachecolVCL, type: 'acc', available: true },
+    { id: 4, name: 'Cachecol Sublimado', price: 7.5, image: cachecolSublimado, type: 'acc', available: true },
   ];
 
   // --- ESTADOS ---

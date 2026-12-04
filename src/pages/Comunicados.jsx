@@ -87,7 +87,7 @@ const Comunicados = () => {
 
                             {/* MAGIA AQUI: Interpreta o HTML gerado pelo React Quill */}
                             <div
-                                className="prose prose-lg prose-red max-w-none text-justify break-words"
+                                className="prose prose-lg prose-red max-w-none text-justify break-words text-black [&_*]:!text-black"
                                 dangerouslySetInnerHTML={{ __html: comunicadoAberto.conteudo }}
                             />
                         </div>
@@ -118,7 +118,7 @@ const Comunicados = () => {
                                             </h3>
                                             {/* Mostrar um pequeno resumo do conteúdo (removendo as tags HTML) */}
                                             <div
-                                                className="text-gray-300 mb-6 line-clamp-3 leading-relaxed text-sm [&>p]:mb-0"
+                                                className="text-black mb-6 line-clamp-3 leading-relaxed text-sm [&>p]:mb-0 [&_*]:!text-black"
                                                 dangerouslySetInnerHTML={{ __html: item.conteudo }}
                                             />
                                             <p className="text-vcl-red font-bold text-sm uppercase tracking-wider flex items-center gap-1 mt-auto">

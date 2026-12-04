@@ -332,7 +332,7 @@ const Home = () => {
                   {ultimoComunicado.titulo}
                 </h3>
                 <div
-                  className="text-gray-300 mb-6 line-clamp-3 leading-relaxed text-sm [&>p]:mb-0 [&_*]:!text-gray-200"
+                  className="text-white mb-6 line-clamp-3 leading-relaxed text-sm [&>p]:mb-0 [&_*]:!text-white [&_*]:!bg-transparent"
                   dangerouslySetInnerHTML={{ __html: ultimoComunicado.conteudo }}
                 />
                 <Link to="/comunicados" className="inline-flex items-center gap-2 bg-vcl-red text-white px-6 py-3 rounded-lg font-bold uppercase hover:bg-red-700 transition w-fit mt-auto shadow-lg hover:shadow-red-500/30">

@@ -385,6 +385,7 @@ const ProductCard = ({ product, onAdd }) => {
               <option value="L">L</option>
               <option value="XL">XL</option>
               <option value="XXL">XXL</option>
+              <option value="3XL">3XL</option>
             </select>
           ) : (
             <div className="text-sm text-gray-400 font-bold px-2">Tamanho Único</div>
